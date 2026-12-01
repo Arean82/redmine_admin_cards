@@ -1,56 +1,128 @@
 <%= stylesheet_link_tag 'admin_cards', plugin: 'redmine_admin_cards' %>
+<%
+  cfg = Setting.plugin_redmine_admin_cards || {}
+  view_mode       = cfg['view_mode'].presence || 'grouped'
+  show_counts     = cfg['show_counts'].to_s == '1'
+  search_shortcut = cfg['search_shortcut'].to_s == '1'
+  theme_mode      = cfg['theme_mode'].presence || 'auto'
+%>
 
-<div class="admin-cards-header">
+<% if view_mode == 'default' %>
   <h2><%= l(:label_administration) %></h2>
-  <input type="search"
-         id="admin-cards-filter"
-         class="admin-cards-search"
-         placeholder="<%= l(:label_search) %>..."
-         aria-label="<%= l(:label_search) %>">
-</div>
+  <div id="admin-menu">
+    <%= render_menu :admin_menu %>
+  </div>
+<% else %>
+  <%
+    counts = {}
+    if show_counts
+      counts[:projects] = Project.count rescue nil
+      counts[:users]    = User.active.count rescue nil
+      counts[:groups]   = Group.count rescue nil
+      counts[:plugins]  = Redmine::Plugin.all.count rescue nil
+    end
 
-<div class="admin-cards-grid" id="admin-cards-grid">
-  <% Redmine::MenuManager.items(:admin_menu).children.each do |item| %>
-    <% next if item.condition && !item.condition.call(nil) %>
-    <% url = item.url.is_a?(Proc) ? item.url.call(nil) : item.url %>
-    <% next if url.blank? %>
-    <% url = (send(url) rescue url_for(url)) if url.is_a?(Symbol) %>
-    <% caption = item.caption(nil).to_s %>
-    <% css_icon = item.html_options&.dig(:class).to_s.split.find { |c| c.start_with?('icon-') } %>
-    <%= link_to url, class: 'admin-card', 'data-label': caption.downcase, 'aria-label': caption do %>
-      <% if item.icon.present? %>
-        <%= sprite_icon(item.icon, plugin: item.plugin) %>
-      <% elsif css_icon.present? %>
-        <span class="icon <%= css_icon %>"></span>
-      <% else %>
-        <%= sprite_icon('settings') %>
+    core_names   = %i[projects users groups roles]
+    config_names = %i[trackers issue_statuses workflows custom_fields enumerations settings auth_sources]
+    system_names = %i[plugins info]
+
+    items = Redmine::MenuManager.items(:admin_menu).children.select do |item|
+      !(item.condition && !item.condition.call(nil))
+    end
+
+    groups = if view_mode == 'grouped'
+      {
+        'Core'          => items.select { |i| core_names.include?(i.name) },
+        'Configuration' => items.select { |i| config_names.include?(i.name) },
+        'Plugins'       => items.reject { |i| (core_names + config_names + system_names).include?(i.name) },
+        'System'        => items.select { |i| system_names.include?(i.name) }
+      }.reject { |_, v| v.empty? }
+    else
+      { nil => items }
+    end
+  %>
+
+  <div class="admin-cards-root" data-theme="<%= theme_mode %>">
+    <div class="admin-cards-header">
+      <h2><%= l(:label_administration) %></h2>
+      <input type="search"
+             id="admin-cards-filter"
+             class="admin-cards-search"
+             placeholder="<%= l(:label_search) %>...<%= ' (press /)' if search_shortcut %>"
+             aria-label="<%= l(:label_search) %>">
+    </div>
+
+    <div id="admin-cards-container">
+      <% groups.each do |group_title, group_items| %>
+        <div class="admin-cards-section">
+          <% if group_title.present? %>
+            <h3 class="admin-cards-section-title"><%= group_title %></h3>
+          <% end %>
+          <div class="admin-cards-grid">
+            <% group_items.each do |item| %>
+              <% url = item.url.is_a?(Proc) ? item.url.call(nil) : item.url %>
+              <% next if url.blank? %>
+              <% url = (send(url) rescue url_for(url)) if url.is_a?(Symbol) %>
+              <% caption = item.caption(nil).to_s %>
+              <% css_icon = item.html_options&.dig(:class).to_s.split.find { |c| c.start_with?('icon-') } %>
+              <% badge = counts[item.name] %>
+              <%= link_to url, class: 'admin-card', 'data-label': caption.downcase, 'aria-label': caption do %>
+                <% if item.icon.present? %>
+                  <%= sprite_icon(item.icon, plugin: item.plugin) %>
+                <% elsif css_icon.present? %>
+                  <span class="icon <%= css_icon %>"></span>
+                <% else %>
+                  <%= sprite_icon('settings') %>
+                <% end %>
+                <span class="admin-card-label"><%= caption %></span>
+                <% if badge %>
+                  <span class="admin-card-badge"><%= badge %></span>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
       <% end %>
-      <span><%= caption %></span>
-    <% end %>
-  <% end %>
-</div>
+    </div>
 
-<p class="admin-cards-empty" id="admin-cards-empty"><%= l(:label_no_data) %></p>
+    <p class="admin-cards-empty" id="admin-cards-empty"><%= l(:label_no_data) %></p>
+  </div>
 
-<script>
-  (function() {
-    var input = document.getElementById('admin-cards-filter');
-    var grid  = document.getElementById('admin-cards-grid');
-    var empty = document.getElementById('admin-cards-empty');
-    if (!input || !grid) return;
+  <script>
+    (function() {
+      var input = document.getElementById('admin-cards-filter');
+      var container = document.getElementById('admin-cards-container');
+      var empty = document.getElementById('admin-cards-empty');
+      if (!input || !container) return;
 
-    input.addEventListener('input', function() {
-      var q = this.value.trim().toLowerCase();
-      var cards = grid.querySelectorAll('.admin-card');
-      var visible = 0;
-      for (var i = 0; i < cards.length; i++) {
-        var match = !q || cards[i].getAttribute('data-label').indexOf(q) !== -1;
-        cards[i].style.display = match ? 'flex' : 'none';
-        if (match) visible++;
-      }
-      if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
-    });
-  })();
-</script>
+      input.addEventListener('input', function() {
+        var q = this.value.trim().toLowerCase();
+        var sections = container.querySelectorAll('.admin-cards-section');
+        var totalVisible = 0;
+        for (var s = 0; s < sections.length; s++) {
+          var cards = sections[s].querySelectorAll('.admin-card');
+          var secVisible = 0;
+          for (var i = 0; i < cards.length; i++) {
+            var match = !q || cards[i].getAttribute('data-label').indexOf(q) !== -1;
+            cards[i].style.display = match ? 'flex' : 'none';
+            if (match) { secVisible++; totalVisible++; }
+          }
+          sections[s].style.display = secVisible === 0 ? 'none' : 'block';
+        }
+        if (empty) empty.style.display = totalVisible === 0 ? 'block' : 'none';
+      });
+
+      <% if search_shortcut %>
+      document.addEventListener('keydown', function(e) {
+        if (e.key === '/' && document.activeElement !== input &&
+            !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+          e.preventDefault();
+          input.focus();
+        }
+      });
+      <% end %>
+    })();
+  </script>
+<% end %>
 
 <% html_title(l(:label_administration)) -%>
