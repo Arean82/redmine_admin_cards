@@ -1,20 +1,33 @@
 # Redmine Admin Cards
 
-Replaces Redmine's default plain Administration index list (`/admin`) with a modern, responsive card-grid layout.
+[![Redmine](https://img.shields.io/badge/Redmine-7.0%2B-b32024?logo=redmine&logoColor=white)](https://www.redmine.org/)
+[![Ruby](https://img.shields.io/badge/Ruby-3.3%2B-cc342d?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Replaces Redmine's default plain Administration index list (`/admin`) with a modern, responsive, configurable card-grid layout.
 
 ## Features
-- Dynamically renders all `admin_menu` items (core + installed plugins)
-- Responsive CSS grid (`auto-fill, minmax(220px, 1fr)`)
-- Smooth layered shadows, hover lift, and icon badges
-- Zero Redmine core file modifications
+- **3 View Modes**: Grouped Card Grid (Core / Configuration / Plugins / System), Flat Card Grid, or Redmine Default List
+- **Dynamic Icon Detection**: Supports Redmine SVG sprites (core & plugin) as well as legacy CSS `icon-*` classes
+- **Live Search Filter**: Instant client-side filtering with optional `/` keyboard shortcut
+- **Live Counts**: Optional count badges on Projects, Users, Groups, and Plugins
+- **Theme-Aware**: Auto (follows OS), Light, and Dark modes via CSS variables
+- **Zero Core Edits**: Pure plugin view override — safe for Redmine upgrades
 
 ## Installation
-1. Clone or copy `redmine_admin_cards` into your Redmine `plugins/` directory:
+1. Clone into your Redmine `plugins/` directory:
    ```bash
    git clone https://github.com/Arean82/redmine_admin_cards.git plugins/redmine_admin_cards
    ```
 2. Restart Redmine.
 3. Open **Administration** (`/admin`).
+
+## Configuration
+Go to **Administration > Plugins > Redmine Admin Cards > Configure**:
+- **View Mode**: `Grouped Card Grid` (default), `Flat Card Grid`, or `Redmine Default List`
+- **Show Live Counts**: Toggle count badges on key cards
+- **Enable "/" Keyboard Shortcut**: Press `/` to focus the search bar
+- **Theme Mode**: `Auto (Follow System)`, `Light`, or `Dark`
 
 ## License
 MIT License — see [LICENSE](LICENSE).
