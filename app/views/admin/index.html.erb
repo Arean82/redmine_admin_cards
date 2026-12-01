@@ -67,12 +67,14 @@
               <% css_icon = item.html_options&.dig(:class).to_s.split.find { |c| c.start_with?('icon-') } %>
               <% badge = counts[item.name] %>
               <%= link_to url, class: 'admin-card', 'data-label': caption.downcase, 'aria-label': caption do %>
-                <% if item.icon.present? %>
+                <% if item.respond_to?(:icon) && item.icon.present? && respond_to?(:sprite_icon) %>
                   <%= sprite_icon(item.icon, plugin: item.plugin) %>
                 <% elsif css_icon.present? %>
                   <span class="icon <%= css_icon %>"></span>
-                <% else %>
+                <% elsif respond_to?(:sprite_icon) %>
                   <%= sprite_icon('settings') %>
+                <% else %>
+                  <span class="icon icon-settings"></span>
                 <% end %>
                 <span class="admin-card-label"><%= caption %></span>
                 <% if badge %>

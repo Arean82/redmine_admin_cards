@@ -1,6 +1,6 @@
 # Redmine Admin Cards
 
-[![Redmine](https://img.shields.io/badge/Redmine-7.0%2B-b32024?logo=redmine&logoColor=white)](https://www.redmine.org/)
+[![Redmine](https://img.shields.io/badge/Redmine-5.0%2B-b32024?logo=redmine&logoColor=white)](https://www.redmine.org/)
 [![Ruby](https://img.shields.io/badge/Ruby-3.3%2B-cc342d?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
