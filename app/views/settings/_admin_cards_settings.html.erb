@@ -1,55 +1,44 @@
-<div class="box tabular settings">
-  <p>
-    <label for="settings_view_mode">View Mode</label>
-    <%= select_tag 'settings[view_mode]',
-          options_for_select([
-            ['Grouped Card Grid', 'grouped'],
-            ['Flat Card Grid', 'cards'],
-            ['Redmine Default List', 'default']
-          ], @settings['view_mode'].presence || 'grouped'),
-          id: 'settings_view_mode' %>
-  </p>
-  <p>
-    <label for="settings_show_counts">Show Live Counts (Projects, Users, Groups, Plugins)</label>
-    <%= hidden_field_tag 'settings[show_counts]', '0' %>
-    <%= check_box_tag 'settings[show_counts]', '1', @settings['show_counts'].to_s == '1', id: 'settings_show_counts' %>
-  </p>
-  <p>
-    <label for="settings_search_shortcut">Enable "/" Keyboard Shortcut for Search</label>
-    <%= hidden_field_tag 'settings[search_shortcut]', '0' %>
-    <%= check_box_tag 'settings[search_shortcut]', '1', @settings['search_shortcut'].to_s == '1', id: 'settings_search_shortcut' %>
-  </p>
-  <p>
-    <label for="settings_theme_mode">Theme Mode</label>
-    <%= select_tag 'settings[theme_mode]',
-          options_for_select([
-            ['Auto (Follow System)', 'auto'],
-            ['Light', 'light'],
-            ['Dark', 'dark']
-          ], @settings['theme_mode'].presence || 'auto'),
-          id: 'settings_theme_mode' %>
-  </p>
-  <p>
-    <label for="settings_plugins_toolbar">Enable Plugins Page Search &amp; Sort</label>
-    <%= hidden_field_tag 'settings[plugins_toolbar]', '0' %>
-    <%= check_box_tag 'settings[plugins_toolbar]', '1', @settings['plugins_toolbar'].to_s != '0', id: 'settings_plugins_toolbar' %>
-  </p>
-</div>
+<p>
+  <label for="settings_view_mode"><%= l(:label_admin_cards_view_mode) %></label>
+  <%= select_tag 'settings[view_mode]',
+        options_for_select([
+          [l(:label_admin_cards_view_grouped), 'grouped'],
+          [l(:label_admin_cards_view_cards), 'cards'],
+          [l(:label_admin_cards_view_default), 'default']
+        ], @settings['view_mode'].presence || 'grouped'),
+        id: 'settings_view_mode' %>
+</p>
+<p>
+  <label for="settings_show_counts"><%= l(:label_admin_cards_show_counts) %></label>
+  <%= hidden_field_tag 'settings[show_counts]', '0' %>
+  <%= check_box_tag 'settings[show_counts]', '1', @settings['show_counts'].to_s == '1', id: 'settings_show_counts' %>
+</p>
+<p>
+  <label for="settings_search_shortcut"><%= l(:label_admin_cards_search_shortcut) %></label>
+  <%= hidden_field_tag 'settings[search_shortcut]', '0' %>
+  <%= check_box_tag 'settings[search_shortcut]', '1', @settings['search_shortcut'].to_s == '1', id: 'settings_search_shortcut' %>
+</p>
+<p>
+  <label for="settings_theme_mode"><%= l(:label_admin_cards_theme_mode) %></label>
+  <%= select_tag 'settings[theme_mode]',
+        options_for_select([
+          [l(:label_admin_cards_theme_auto), 'auto'],
+          [l(:label_admin_cards_theme_light), 'light'],
+          [l(:label_admin_cards_theme_dark), 'dark']
+        ], @settings['theme_mode'].presence || 'auto'),
+        id: 'settings_theme_mode' %>
+</p>
+<p>
+  <label for="settings_plugins_toolbar"><%= l(:label_admin_cards_plugins_toolbar) %></label>
+  <%= hidden_field_tag 'settings[plugins_toolbar]', '0' %>
+  <%= check_box_tag 'settings[plugins_toolbar]', '1', @settings['plugins_toolbar'].to_s != '0', id: 'settings_plugins_toolbar' %>
+</p>
+<p>
+  <label for="settings_group_overrides"><%= l(:label_admin_cards_group_overrides) %></label>
+  <%= text_area_tag 'settings[group_overrides]', @settings['group_overrides'], id: 'settings_group_overrides', rows: 4, cols: 40 %>
+  <em class="info"><%= l(:text_admin_cards_group_overrides_hint) %></em>
+</p>
 
-<script>
-  (function() {
-    var mode = document.getElementById('settings_view_mode');
-    var ids = ['settings_show_counts', 'settings_search_shortcut', 'settings_theme_mode'];
-    function syncState() {
-      var isDefault = mode.value === 'default';
-      for (var i = 0; i < ids.length; i++) {
-        var el = document.getElementById(ids[i]);
-        if (!el) continue;
-        el.disabled = isDefault;
-        if (el.parentElement) el.parentElement.style.opacity = isDefault ? '0.5' : '1';
-      }
-    }
-    mode.addEventListener('change', syncState);
-    syncState();
-  })();
-</script>
+<% content_for :header_tags do %>
+  <%= javascript_include_tag 'admin_settings', plugin: 'redmine_admin_cards' %>
+<% end %>

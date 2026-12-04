@@ -1,14 +1,21 @@
-<%= stylesheet_link_tag 'admin_cards', plugin: 'redmine_admin_cards' %>
 <%
-  cfg = Setting.plugin_redmine_admin_cards || {}
-  view_mode       = cfg['view_mode'].presence || 'grouped'
-  show_counts     = cfg['show_counts'].to_s == '1'
-  search_shortcut = cfg['search_shortcut'].to_s == '1'
-  theme_mode      = cfg['theme_mode'].presence || 'auto'
+  config          = RedmineAdminCards::Config
+  view_mode       = config.view_mode
+  show_counts     = config.show_counts?
+  search_shortcut = config.search_shortcut?
+  theme_mode      = config.theme_mode
 %>
+
+<% if view_mode != 'default' %>
+  <% content_for :header_tags do %>
+    <%= stylesheet_link_tag 'admin_cards', plugin: 'redmine_admin_cards' %>
+    <%= javascript_include_tag 'admin_cards', plugin: 'redmine_admin_cards' %>
+  <% end %>
+<% end %>
 
 <% if view_mode == 'default' %>
   <h2><%= l(:label_administration) %></h2>
+  <%= render :partial => 'no_data' if @no_configuration_data %>
   <div id="admin-menu">
     <%= render_menu :admin_menu %>
   </div>
@@ -16,47 +23,55 @@
   <%
     counts = {}
     if show_counts
-      counts[:projects] = Project.count rescue nil
-      counts[:users]    = User.active.count rescue nil
-      counts[:groups]   = Group.count rescue nil
-      counts[:plugins]  = Redmine::Plugin.all.count rescue nil
+      counts[:projects] = Project.count
+      counts[:users]    = User.active.count
+      counts[:groups]   = Group.count
+      counts[:plugins]  = Redmine::Plugin.all.count
     end
-
-    core_names   = %i[projects users groups roles]
-    config_names = %i[trackers issue_statuses workflows custom_fields enumerations settings auth_sources]
-    system_names = %i[plugins info]
 
     items = Redmine::MenuManager.items(:admin_menu).children.select do |item|
-      !(item.condition && !item.condition.call(nil))
+      item.allowed?(User.current, nil)
     end
 
-    groups = if view_mode == 'grouped'
-      {
-        'Core'          => items.select { |i| core_names.include?(i.name) },
-        'Configuration' => items.select { |i| config_names.include?(i.name) },
-        'Plugins'       => items.reject { |i| (core_names + config_names + system_names).include?(i.name) },
-        'System'        => items.select { |i| system_names.include?(i.name) }
-      }.reject { |_, v| v.empty? }
-    else
-      { nil => items }
+    groups =
+      if view_mode == 'grouped'
+        grouped = Hash.new { |hash, key| hash[key] = [] }
+        items.each { |item| grouped[RedmineAdminCards::Config.group_for(item.name)] << item }
+        RedmineAdminCards::Config::GROUPS.map { |group| [group, grouped[group]] }.reject { |_, group_items| group_items.empty? }
+      else
+        [[nil, items]]
+      end
+
+    group_labels = RedmineAdminCards::Config::GROUP_LABELS
+
+    search_placeholder = l(:label_admin_cards_search)
+    if search_shortcut
+      search_placeholder = "#{search_placeholder} (#{l(:text_admin_cards_press_slash)})"
     end
   %>
 
-  <div class="admin-cards-root" data-theme="<%= theme_mode %>">
+  <div class="admin-cards-root"
+       data-theme="<%= theme_mode %>"
+       data-redmine-theme="<%= Setting.ui_theme %>"
+       data-shortcut="<%= search_shortcut ? '1' : '0' %>">
     <div class="admin-cards-header">
       <h2><%= l(:label_administration) %></h2>
-      <input type="search"
-             id="admin-cards-filter"
-             class="admin-cards-search"
-             placeholder="<%= l(:label_search) %>...<%= ' (press /)' if search_shortcut %>"
-             aria-label="<%= l(:label_search) %>">
+      <div class="admin-cards-search-wrap" role="search">
+        <input type="search"
+               id="admin-cards-filter"
+               class="admin-cards-search"
+               placeholder="<%= search_placeholder %>"
+               aria-label="<%= l(:label_admin_cards_search) %>">
+      </div>
     </div>
 
+    <%= render :partial => 'no_data' if @no_configuration_data %>
+
     <div id="admin-cards-container">
-      <% groups.each do |group_title, group_items| %>
-        <div class="admin-cards-section">
-          <% if group_title.present? %>
-            <h3 class="admin-cards-section-title"><%= group_title %></h3>
+      <% groups.each do |group_key, group_items| %>
+        <div class="admin-cards-section" data-group="<%= group_key %>">
+          <% if group_key.present? %>
+            <h3 class="admin-cards-section-title"><%= l(group_labels[group_key]) %></h3>
           <% end %>
           <div class="admin-cards-grid">
             <% group_items.each do |item| %>
@@ -87,44 +102,8 @@
       <% end %>
     </div>
 
-    <p class="admin-cards-empty" id="admin-cards-empty"><%= l(:label_no_data) %></p>
+    <p class="admin-cards-empty" id="admin-cards-empty" aria-live="polite"><%= l(:label_no_data) %></p>
   </div>
-
-  <script>
-    (function() {
-      var input = document.getElementById('admin-cards-filter');
-      var container = document.getElementById('admin-cards-container');
-      var empty = document.getElementById('admin-cards-empty');
-      if (!input || !container) return;
-
-      input.addEventListener('input', function() {
-        var q = this.value.trim().toLowerCase();
-        var sections = container.querySelectorAll('.admin-cards-section');
-        var totalVisible = 0;
-        for (var s = 0; s < sections.length; s++) {
-          var cards = sections[s].querySelectorAll('.admin-card');
-          var secVisible = 0;
-          for (var i = 0; i < cards.length; i++) {
-            var match = !q || cards[i].getAttribute('data-label').indexOf(q) !== -1;
-            cards[i].style.display = match ? 'flex' : 'none';
-            if (match) { secVisible++; totalVisible++; }
-          }
-          sections[s].style.display = secVisible === 0 ? 'none' : 'block';
-        }
-        if (empty) empty.style.display = totalVisible === 0 ? 'block' : 'none';
-      });
-
-      <% if search_shortcut %>
-      document.addEventListener('keydown', function(e) {
-        if (e.key === '/' && document.activeElement !== input &&
-            !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
-          e.preventDefault();
-          input.focus();
-        }
-      });
-      <% end %>
-    })();
-  </script>
 <% end %>
 
 <% html_title(l(:label_administration)) -%>

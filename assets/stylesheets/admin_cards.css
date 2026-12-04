@@ -13,7 +13,8 @@
   --ac-input-border: #cbd5e1;
 }
 
-.admin-cards-root[data-theme="dark"] {
+.admin-cards-root[data-theme="dark"],
+.admin-cards-root[data-theme="auto"][data-redmine-theme*="dark"] {
   --ac-bg: linear-gradient(180deg, #1e293b 0%, #172033 100%);
   --ac-border: #334155;
   --ac-text: #f1f5f9;
@@ -156,4 +157,101 @@
   margin-top: 20px;
   color: var(--ac-section-text);
   font-size: 13px;
+}
+
+/* Plugins page toolbar */
+.ac-plugins-bar {
+  --acp-bg: #f8fafc;
+  --acp-border: #e2e8f0;
+  --acp-input-bg: #ffffff;
+  --acp-input-border: #cbd5e1;
+  --acp-text: #334155;
+  --acp-count-bg: #e2e8f0;
+  --acp-count-text: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0 14px 0;
+  padding: 10px 14px;
+  background: var(--acp-bg);
+  border: 1px solid var(--acp-border);
+  border-radius: 8px;
+}
+
+.ac-plugins-bar[data-theme="dark"],
+.ac-plugins-bar[data-theme="auto"][data-redmine-theme*="dark"] {
+  --acp-bg: #1e293b;
+  --acp-border: #334155;
+  --acp-input-bg: #0f172a;
+  --acp-input-border: #475569;
+  --acp-text: #cbd5e1;
+  --acp-count-bg: #334155;
+  --acp-count-text: #cbd5e1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ac-plugins-bar[data-theme="auto"] {
+    --acp-bg: #1e293b;
+    --acp-border: #334155;
+    --acp-input-bg: #0f172a;
+    --acp-input-border: #475569;
+    --acp-text: #cbd5e1;
+    --acp-count-bg: #334155;
+    --acp-count-text: #cbd5e1;
+  }
+}
+
+.admin-cards-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ac-plugins-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ac-plugins-search {
+  width: 260px;
+  max-width: 100%;
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid var(--acp-input-border);
+  border-radius: 6px;
+  background: var(--acp-input-bg);
+  color: var(--acp-text);
+}
+
+.ac-plugins-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--acp-text);
+}
+
+.ac-plugins-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.ac-plugins-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--acp-count-text);
+  background: var(--acp-count-bg);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.admin-cards-dimmed {
+  opacity: 0.5;
 }

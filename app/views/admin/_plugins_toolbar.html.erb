@@ -1,124 +1,14 @@
-<% cfg = Setting.plugin_redmine_admin_cards || {} %>
-<% if controller_name == 'admin' && action_name == 'plugins' && cfg['plugins_toolbar'].to_s != '0' %>
-  <style>
-    .ac-plugins-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin: 12px 0 14px 0;
-      padding: 10px 14px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-    }
-    .ac-plugins-bar input[type="search"] {
-      width: 260px;
-      max-width: 100%;
-      padding: 6px 10px;
-      font-size: 13px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #fff;
-    }
-    .ac-plugins-controls {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 13px;
-      color: #334155;
-    }
-    .ac-plugins-controls label {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-    .ac-plugins-count {
-      font-size: 12px;
-      font-weight: 600;
-      color: #64748b;
-      background: #e2e8f0;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-  </style>
-
-  <script>
-    (function() {
-      var table = document.querySelector('#content table.list.plugins');
-      if (!table) return;
-      var tbody = table.querySelector('tbody');
-      if (!tbody) return;
-
-      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
-      rows.forEach(function(r, idx) {
-        r.dataset.acIdx = idx;
-        var nameEl = r.querySelector('td.name span.name, td.name strong, td.name');
-        var authEl = r.querySelector('td.author');
-        r.dataset.acName = (nameEl ? nameEl.textContent : '').trim().toLowerCase();
-        r.dataset.acAuthor = (authEl ? authEl.textContent : '').trim().toLowerCase();
-        r.dataset.acText = (r.textContent || '').trim().toLowerCase();
-        r.dataset.acConfigurable = r.querySelector('td.configure a') ? '1' : '0';
-      });
-
-      var bar = document.createElement('div');
-      bar.className = 'ac-plugins-bar';
-      bar.innerHTML =
-        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
-          '<input type="search" id="ac-plugins-search" placeholder="Search plugins by name, description, author...">' +
-          '<span class="ac-plugins-count" id="ac-plugins-count"></span>' +
-        '</div>' +
-        '<div class="ac-plugins-controls">' +
-          '<strong>Sort:</strong>' +
-          '<label><input type="radio" name="ac_plugin_sort" value="default" checked> Default</label>' +
-          '<label><input type="radio" name="ac_plugin_sort" value="name"> Name</label>' +
-          '<label><input type="radio" name="ac_plugin_sort" value="author"> Author</label>' +
-          '<label style="margin-left:8px;"><input type="checkbox" id="ac-plugins-configurable"> Configurable only</label>' +
-        '</div>';
-
-      table.parentNode.insertBefore(bar, table);
-
-      var searchInput = document.getElementById('ac-plugins-search');
-      var countBadge  = document.getElementById('ac-plugins-count');
-      var cfgCheck    = document.getElementById('ac-plugins-configurable');
-      var sortRadios  = bar.querySelectorAll('input[name="ac_plugin_sort"]');
-
-      function applyFilterAndSort() {
-        var q = (searchInput.value || '').trim().toLowerCase();
-        var onlyCfg = cfgCheck.checked;
-        var sortBy = 'default';
-        for (var i = 0; i < sortRadios.length; i++) {
-          if (sortRadios[i].checked) { sortBy = sortRadios[i].value; break; }
-        }
-
-        var sorted = rows.slice().sort(function(a, b) {
-          if (sortBy === 'name')   return a.dataset.acName.localeCompare(b.dataset.acName);
-          if (sortBy === 'author') return a.dataset.acAuthor.localeCompare(b.dataset.acAuthor);
-          return Number(a.dataset.acIdx) - Number(b.dataset.acIdx);
-        });
-
-        var visible = 0;
-        sorted.forEach(function(r) {
-          var matchQ = !q || r.dataset.acText.indexOf(q) !== -1;
-          var matchC = !onlyCfg || r.dataset.acConfigurable === '1';
-          var show = matchQ && matchC;
-          r.style.display = show ? '' : 'none';
-          if (show) visible++;
-          tbody.appendChild(r);
-        });
-
-        countBadge.textContent = 'Showing ' + visible + ' of ' + rows.length + ' plugins';
-      }
-
-      searchInput.addEventListener('input', applyFilterAndSort);
-      cfgCheck.addEventListener('change', applyFilterAndSort);
-      for (var i = 0; i < sortRadios.length; i++) {
-        sortRadios[i].addEventListener('change', applyFilterAndSort);
-      }
-      applyFilterAndSort();
-    })();
-  </script>
+<% if controller_name == 'admin' && action_name == 'plugins' && RedmineAdminCards::Config.plugins_toolbar? %>
+  <div id="ac-plugins-toolbar"
+       hidden
+       data-theme="<%= RedmineAdminCards::Config.theme_mode %>"
+       data-redmine-theme="<%= Setting.ui_theme %>"
+       data-search-placeholder="<%= l(:label_admin_cards_search_plugins) %>"
+       data-sort-label="<%= l(:label_admin_cards_sort) %>"
+       data-sort-default="<%= l(:label_admin_cards_sort_default) %>"
+       data-sort-name="<%= l(:label_admin_cards_sort_name) %>"
+       data-sort-author="<%= l(:label_admin_cards_sort_author) %>"
+       data-configurable="<%= l(:label_admin_cards_configurable_only) %>"
+       data-showing-template="<%= l(:text_admin_cards_showing_plugins) %>"></div>
+  <%= javascript_include_tag 'admin_plugins', plugin: 'redmine_admin_cards' %>
 <% end %>
