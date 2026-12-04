@@ -12,6 +12,7 @@ Replaces Redmine's default plain Administration index list (`/admin`) with a mod
 - **Live Search Filter**: Instant client-side filtering with optional `/` keyboard shortcut
 - **Live Counts**: Optional count badges on Projects, Users, Groups, and Plugins
 - **Theme-Aware**: Auto (follows OS), Light, and Dark modes via CSS variables
+- **Plugins Page Search & Sort**: Live search bar, `Default` / `Name` / `Author` sort, `Configurable only` filter, and live count on `/admin/plugins`
 - **Zero Core Edits**: Pure plugin view override — safe for Redmine upgrades
 
 ## Installation
@@ -28,9 +29,13 @@ Go to **Administration > Plugins > Redmine Admin Cards > Configure**:
 - **Show Live Counts**: Toggle count badges on key cards
 - **Enable "/" Keyboard Shortcut**: Press `/` to focus the search bar
 - **Theme Mode**: `Auto (Follow System)`, `Light`, or `Dark`
+- **Enable Plugins Page Search & Sort**: Toggle the search/sort toolbar on `/admin/plugins`
 
 ## License
 MIT License — see [LICENSE](LICENSE).
+
+## Changelog
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Author
 Arean Narrayan ([@Arean82](https://github.com/Arean82))

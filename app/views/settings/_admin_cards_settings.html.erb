@@ -29,6 +29,11 @@
           ], @settings['theme_mode'].presence || 'auto'),
           id: 'settings_theme_mode' %>
   </p>
+  <p>
+    <label for="settings_plugins_toolbar">Enable Plugins Page Search &amp; Sort</label>
+    <%= hidden_field_tag 'settings[plugins_toolbar]', '0' %>
+    <%= check_box_tag 'settings[plugins_toolbar]', '1', @settings['plugins_toolbar'].to_s != '0', id: 'settings_plugins_toolbar' %>
+  </p>
 </div>
 
 <script>
