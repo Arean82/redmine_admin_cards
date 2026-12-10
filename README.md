@@ -66,5 +66,14 @@ MIT License — see [LICENSE](LICENSE).
 ## Changelog
 See [CHANGELOG.md](CHANGELOG.md).
 
+## Release notes
+See [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Security
+See [SECURITY.md](SECURITY.md).
+
 ## Author
 Arean Narrayan ([@Arean82](https://github.com/Arean82))

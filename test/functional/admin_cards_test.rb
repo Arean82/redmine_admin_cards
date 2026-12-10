@@ -10,8 +10,8 @@ class AdminCardsTest < Redmine::ControllerTest
     @request.session[:user_id] = 1
   end
 
-  def with_plugin_settings(settings, &block)
-    with_settings(plugin_redmine_admin_cards: settings, &block)
+  def with_plugin_settings(settings, &)
+    with_settings(plugin_redmine_admin_cards: settings, &)
   end
 
   def test_grouped_view_mode_renders_sections_and_cards
@@ -30,10 +30,10 @@ class AdminCardsTest < Redmine::ControllerTest
   def test_grouped_view_mode_categorises_configuration_items
     with_plugin_settings('view_mode' => 'grouped', 'show_counts' => '0') do
       get :index
-      assert_select '.admin-cards-section[data-group="configuration"] .admin-card[href="/admin/webhooks"]'
-      assert_select '.admin-cards-section[data-group="configuration"] .admin-card[href="/auth_sources"]'
-      assert_select '.admin-cards-section[data-group="plugins"] .admin-card[href="/admin/webhooks"]', count: 0
-      assert_select '.admin-cards-section[data-group="plugins"] .admin-card[href="/auth_sources"]', count: 0
+      assert_select '.admin-cards-section[data-group="configuration"] .admin-card[data-label="trackers"]'
+      assert_select '.admin-cards-section[data-group="configuration"] .admin-card[data-label="ldap authentication"]'
+      assert_select '.admin-cards-section[data-group="plugins"] .admin-card[data-label="trackers"]', count: 0
+      assert_select '.admin-cards-section[data-group="plugins"] .admin-card[data-label="ldap authentication"]', count: 0
     end
   end
 
@@ -47,10 +47,10 @@ class AdminCardsTest < Redmine::ControllerTest
   end
 
   def test_group_overrides_move_menu_items
-    with_plugin_settings('view_mode' => 'grouped', 'group_overrides' => "webhooks system\n") do
+    with_plugin_settings('view_mode' => 'grouped', 'group_overrides' => "users system\n") do
       get :index
-      assert_select '.admin-cards-section[data-group="system"] .admin-card[href="/admin/webhooks"]'
-      assert_select '.admin-cards-section[data-group="configuration"] .admin-card[href="/admin/webhooks"]', count: 0
+      assert_select '.admin-cards-section[data-group="system"] .admin-card[data-label="users"]'
+      assert_select '.admin-cards-section[data-group="core"] .admin-card[data-label="users"]', count: 0
     end
   end
 

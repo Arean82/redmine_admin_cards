@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.2.0] - 2026-12-10
+## [Unreleased]
 - Nested and virtual admin menu items are now flattened, so their children are rendered instead of being dropped.
 - Icon fallback now branches by Redmine version: Redmine 6 keeps the legacy `icon-*` CSS classes, while Redmine 7+ maps them to the SVG sprite (falling back to the plugin sprite or a generic icon) so cards are never left without an icon.
 - Removed the broad inline `rescue` when resolving symbol menu URLs.

@@ -3,8 +3,8 @@
 require_relative '../test_helper'
 
 class AdminCardsConfigTest < ActiveSupport::TestCase
-  def with_plugin_settings(settings, &block)
-    with_settings(plugin_redmine_admin_cards: settings, &block)
+  def with_plugin_settings(settings, &)
+    with_settings(plugin_redmine_admin_cards: settings, &)
   end
 
   def test_view_mode_falls_back_to_grouped_for_invalid_value
