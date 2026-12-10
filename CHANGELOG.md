@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0] - 2026-12-10
+- Nested and virtual admin menu items are now flattened, so their children are rendered instead of being dropped.
+- Icon fallback now branches by Redmine version: Redmine 6 keeps the legacy `icon-*` CSS classes, while Redmine 7+ maps them to the SVG sprite (falling back to the plugin sprite or a generic icon) so cards are never left without an icon.
+- Removed the broad inline `rescue` when resolving symbol menu URLs.
+- Group overrides are parsed once per setting value instead of once per menu item.
+- The card search now shows a live result count, a dedicated "no results" message, and no longer hijacks `/` inside content-editable fields.
+- Disabled the hover lift for users who prefer reduced motion.
+- The "Redmine Default List" view now restores the `#admin-index` wrapper used by Redmine core.
+- Dimming of the theme setting in "Redmine Default List" now accounts for the plugins toolbar, which still uses the theme.
+- Added German and French translations.
+- Added a GitHub Actions workflow running RuboCop and the plugin test suite.
+- Added tests for nested menu items, group-override cache invalidation, icon resolution and the empty state.
+
 ## [1.1.1] - 2026-12-04
 - Dropped Redmine 5.x support; the plugin now requires Redmine 6.0 or newer.
 - Fixed administration grouping: LDAP Authentication, OAuth Applications, and Webhooks are no longer listed under "Plugins".

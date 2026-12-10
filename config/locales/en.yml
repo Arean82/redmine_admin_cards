@@ -25,3 +25,5 @@ en:
   label_admin_cards_theme_auto: "Auto (Follow System)"
   label_admin_cards_theme_light: "Light"
   label_admin_cards_theme_dark: "Dark"
+  text_admin_cards_no_results: "No administration items match your search."
+  text_admin_cards_showing_items: "Showing %{visible} of %{total}"

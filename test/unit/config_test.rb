@@ -36,4 +36,13 @@ class AdminCardsConfigTest < ActiveSupport::TestCase
       assert_equal :configuration, RedmineAdminCards::Config.group_for(:webhooks)
     end
   end
+
+  def test_group_overrides_are_reloaded_when_the_setting_changes
+    with_plugin_settings('group_overrides' => "webhooks core\n") do
+      assert_equal :core, RedmineAdminCards::Config.group_for(:webhooks)
+    end
+    with_plugin_settings('group_overrides' => "webhooks system\n") do
+      assert_equal :system, RedmineAdminCards::Config.group_for(:webhooks)
+    end
+  end
 end

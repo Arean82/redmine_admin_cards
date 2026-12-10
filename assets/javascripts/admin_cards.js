@@ -1,6 +1,16 @@
 (function () {
   'use strict';
 
+  function format(template, values) {
+    var output = String(template || '');
+    for (var key in values) {
+      if (Object.prototype.hasOwnProperty.call(values, key)) {
+        output = output.split('%{' + key + '}').join(String(values[key]));
+      }
+    }
+    return output;
+  }
+
   function init() {
     var root = document.querySelector('.admin-cards-root');
     if (!root) return;
@@ -8,11 +18,15 @@
     var input = root.querySelector('#admin-cards-filter');
     var container = root.querySelector('#admin-cards-container');
     var empty = root.querySelector('#admin-cards-empty');
+    var count = root.querySelector('#admin-cards-count');
     if (!input || !container) return;
 
-    input.addEventListener('input', function () {
-      var query = this.value.trim().toLowerCase();
-      var sections = container.querySelectorAll('.admin-cards-section');
+    var sections = container.querySelectorAll('.admin-cards-section');
+    var countTemplate = root.getAttribute('data-count-template') || '';
+    var total = container.querySelectorAll('.admin-card').length;
+
+    function applyFilter() {
+      var query = input.value.trim().toLowerCase();
       var totalVisible = 0;
 
       for (var s = 0; s < sections.length; s++) {
@@ -35,7 +49,13 @@
       if (empty) {
         empty.style.display = totalVisible === 0 ? 'block' : 'none';
       }
-    });
+      if (count) {
+        count.textContent = query ? format(countTemplate, {visible: totalVisible, total: total}) : '';
+      }
+    }
+
+    input.addEventListener('input', applyFilter);
+    applyFilter();
 
     if (root.getAttribute('data-shortcut') === '1') {
       document.addEventListener('keydown', function (event) {
@@ -43,8 +63,7 @@
         var active = document.activeElement;
         if (active === input) return;
 
-        var tag = active ? active.tagName : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (active && (active.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].indexOf(active.tagName) !== -1)) return;
 
         event.preventDefault();
         input.focus();

@@ -15,9 +15,11 @@
 
 <% if view_mode == 'default' %>
   <h2><%= l(:label_administration) %></h2>
-  <%= render :partial => 'no_data' if @no_configuration_data %>
-  <div id="admin-menu">
-    <%= render_menu :admin_menu %>
+  <div id="admin-index">
+    <%= render :partial => 'no_data' if @no_configuration_data %>
+    <div id="admin-menu">
+      <%= render_menu :admin_menu %>
+    </div>
   </div>
 <% else %>
   <%
@@ -29,9 +31,17 @@
       counts[:plugins]  = Redmine::Plugin.all.count
     end
 
-    items = Redmine::MenuManager.items(:admin_menu).children.select do |item|
-      item.allowed?(User.current, nil)
+    # Flatten the admin menu so nested and virtual parent items contribute
+    # their children instead of being dropped.
+    items = []
+    collect_items = lambda do |node|
+      if node.allowed?(User.current, nil)
+        items << node if node.url.present?
+        node.children.each { |child| collect_items.call(child) }
+        node.child_menus&.call(nil)&.each { |child| collect_items.call(child) }
+      end
     end
+    Redmine::MenuManager.items(:admin_menu).children.each { |node| collect_items.call(node) }
 
     groups =
       if view_mode == 'grouped'
@@ -53,7 +63,8 @@
   <div class="admin-cards-root"
        data-theme="<%= theme_mode %>"
        data-redmine-theme="<%= Setting.ui_theme %>"
-       data-shortcut="<%= search_shortcut ? '1' : '0' %>">
+       data-shortcut="<%= search_shortcut ? '1' : '0' %>"
+       data-count-template="<%= l(:text_admin_cards_showing_items) %>">
     <div class="admin-cards-header">
       <h2><%= l(:label_administration) %></h2>
       <div class="admin-cards-search-wrap" role="search">
@@ -62,6 +73,7 @@
                class="admin-cards-search"
                placeholder="<%= search_placeholder %>"
                aria-label="<%= l(:label_admin_cards_search) %>">
+        <span id="admin-cards-count" class="admin-cards-count" aria-live="polite"></span>
       </div>
     </div>
 
@@ -76,16 +88,27 @@
           <div class="admin-cards-grid">
             <% group_items.each do |item| %>
               <% url = item.url.is_a?(Proc) ? item.url.call(nil) : item.url %>
+              <% if url.is_a?(Symbol) %>
+                <% begin %>
+                  <% url = send(url) %>
+                <% rescue NoMethodError %>
+                  <% url = nil %>
+                <% end %>
+              <% end %>
               <% next if url.blank? %>
-              <% url = (send(url) rescue url_for(url)) if url.is_a?(Symbol) %>
               <% caption = item.caption(nil).to_s %>
               <% css_icon = item.html_options&.dig(:class).to_s.split.find { |c| c.start_with?('icon-') } %>
+              <% legacy_icon_name = RedmineAdminCards::Icons.sprite_name_for(css_icon) %>
               <% badge = counts[item.name] %>
               <%= link_to url, class: 'admin-card', 'data-label': caption.downcase, 'aria-label': caption do %>
                 <% if item.respond_to?(:icon) && item.icon.present? && respond_to?(:sprite_icon) %>
                   <%= sprite_icon(item.icon, plugin: item.plugin) %>
-                <% elsif css_icon.present? %>
+                <% elsif css_icon.present? && RedmineAdminCards::Icons.legacy_icons_supported? %>
                   <span class="icon <%= css_icon %>"></span>
+                <% elsif legacy_icon_name && RedmineAdminCards::Icons.core_icon?(legacy_icon_name) %>
+                  <%= sprite_icon(legacy_icon_name) %>
+                <% elsif legacy_icon_name && RedmineAdminCards::Icons.plugin_icon?(item.plugin, legacy_icon_name) %>
+                  <%= sprite_icon(legacy_icon_name, plugin: item.plugin) %>
                 <% elsif respond_to?(:sprite_icon) %>
                   <%= sprite_icon('settings') %>
                 <% else %>
@@ -102,7 +125,7 @@
       <% end %>
     </div>
 
-    <p class="admin-cards-empty" id="admin-cards-empty" aria-live="polite"><%= l(:label_no_data) %></p>
+    <p class="admin-cards-empty" id="admin-cards-empty" aria-live="polite"><%= l(:text_admin_cards_no_results) %></p>
   </div>
 <% end %>
 

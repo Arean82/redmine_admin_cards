@@ -100,4 +100,33 @@ class AdminCardsTest < Redmine::ControllerTest
       assert_select '#ac-plugins-toolbar', count: 0
     end
   end
+
+  def test_nested_admin_menu_items_are_rendered
+    Redmine::MenuManager.map :admin_menu do |menu|
+      menu.push :admin_cards_test_parent, nil, caption: 'Test parent'
+      menu.push :admin_cards_test_child, '/admin/test-child', caption: 'Test child', parent: :admin_cards_test_parent
+    end
+
+    with_plugin_settings('view_mode' => 'cards') do
+      get :index
+      assert_response :success
+      assert_select '.admin-card[href="/admin/test-child"]'
+      assert_select '.admin-card[href="#"]', count: 0
+    end
+  ensure
+    Redmine::MenuManager.map :admin_menu do |menu|
+      menu.delete :admin_cards_test_child
+      menu.delete :admin_cards_test_parent
+    end
+  end
+
+  def test_empty_state_and_result_count_are_rendered
+    with_plugin_settings('view_mode' => 'cards') do
+      get :index
+      assert_response :success
+      assert_select '#admin-cards-empty', text: I18n.t(:text_admin_cards_no_results)
+      assert_select '#admin-cards-count'
+      assert_select '.admin-cards-root[data-count-template=?]', I18n.t(:text_admin_cards_showing_items)
+    end
+  end
 end

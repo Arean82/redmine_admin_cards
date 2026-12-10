@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: RuboCop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Install RuboCop
+        run: gem install rubocop -v '~> 1.88' --no-document
+      - name: Lint
+        run: rubocop
+
+  test:
+    name: Redmine plugin tests
+    runs-on: ubuntu-latest
+    env:
+      RAILS_ENV: test
+    steps:
+      - name: Check out Redmine
+        uses: actions/checkout@v4
+        with:
+          repository: redmine/redmine
+          ref: 6.0-stable
+      - name: Check out plugin
+        uses: actions/checkout@v4
+        with:
+          path: plugins/redmine_admin_cards
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Configure SQLite
+        run: |
+          cat > config/database.yml <<'YAML'
+          test:
+            adapter: sqlite3
+            database: db/redmine_test.sqlite3
+            pool: 5
+            timeout: 5000
+          YAML
+      - name: Install dependencies
+        run: bundle install --jobs 4 --retry 3
+      - name: Prepare test database
+        run: |
+          bundle exec rake generate_secret_token
+          bundle exec rake db:migrate
+      - name: Run plugin tests
+        run: bundle exec rake redmine:plugins:test NAME=redmine_admin_cards

@@ -71,13 +71,26 @@ module RedmineAdminCards
         group_overrides[name] || DEFAULT_GROUP_MAP[name] || :plugins
       end
 
-      # Parses the "group_overrides" setting. Each non-empty, non-comment line
-      # is expected to contain "<menu_item> <group>", for example:
+      # Parses the "group_overrides" setting. The parsed result is cached by the
+      # raw setting value, so repeated lookups during one page render do not
+      # re-parse the same text, while a changed setting is picked up immediately.
+      def group_overrides
+        raw = settings['group_overrides'].to_s
+        return @group_overrides if defined?(@group_overrides) && @group_overrides_source == raw
+
+        @group_overrides_source = raw
+        @group_overrides = parse_group_overrides(raw)
+      end
+
+      private
+
+      # Each non-empty, non-comment line is expected to contain
+      # "<menu_item> <group>", for example:
       #   webhooks core
       # Malformed lines and unknown group names are ignored.
-      def group_overrides
+      def parse_group_overrides(raw)
         overrides = {}
-        settings['group_overrides'].to_s.split("\n").each do |line|
+        raw.split("\n").each do |line|
           parts = line.strip.split
           next if parts.length < 2
           next if parts[0].start_with?('#')
