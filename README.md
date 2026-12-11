@@ -26,6 +26,7 @@ Replaces Redmine's default plain Administration index list (`/admin`) with a mod
 ## Installation
 1. Clone into your Redmine `plugins/` directory:
    ```bash
+   cd $REDMINE_HOME     # your Redmine home directory (or cd /path/to/redmine )
    git clone https://github.com/Arean82/redmine_admin_cards.git plugins/redmine_admin_cards
    ```
 2. Restart Redmine.
