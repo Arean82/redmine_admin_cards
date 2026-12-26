@@ -5,9 +5,6 @@ module RedmineAdminCards
   module Menu
     class << self
       def flattened_items(user = User.current)
-        cache_key = :"redmine_admin_cards_menu_#{user&.id || 'anon'}"
-        return Thread.current[cache_key] if Thread.current[cache_key]
-
         items = []
         collect = lambda do |node|
           if node.allowed?(user, nil)
@@ -17,7 +14,7 @@ module RedmineAdminCards
           end
         end
         Redmine::MenuManager.items(:admin_menu).children.each { |node| collect.call(node) }
-        Thread.current[cache_key] = items
+        items
       end
 
       def clear_cache!

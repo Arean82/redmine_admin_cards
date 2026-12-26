@@ -17,9 +17,7 @@
   <h2><%= l(:label_administration) %></h2>
   <div id="admin-index">
     <%= render :partial => 'no_data' if @no_configuration_data %>
-    <div id="admin-menu">
-      <%= render_menu :admin_menu %>
-    </div>
+    <%= render :partial => 'menu' %>
   </div>
 <% else %>
   <%
