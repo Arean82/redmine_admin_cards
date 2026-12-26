@@ -1,0 +1,55 @@
+<div id="admin-menu">
+  <% if RedmineAdminCards::Config.sidebar_mode == 'grouped' %>
+    <% content_for :header_tags do %>
+      <%= stylesheet_link_tag 'admin_cards', plugin: 'redmine_admin_cards' %>
+      <%= javascript_include_tag 'admin_sidebar', plugin: 'redmine_admin_cards' %>
+    <% end %>
+    <%
+      config = RedmineAdminCards::Config
+      collapsible = config.sidebar_collapsible?
+      groups = RedmineAdminCards::Menu.grouped_items(User.current)
+      selected_item = current_menu_item
+    %>
+    <div class="admin-sidebar-grouped"
+         data-theme="<%= config.theme_mode %>"
+         data-redmine-theme="<%= Setting.ui_theme %>">
+      <input type="search"
+             id="admin-sidebar-filter"
+             class="admin-sidebar-search"
+             placeholder="<%= l(:label_admin_cards_sidebar_search) %>"
+             aria-label="<%= l(:label_admin_cards_sidebar_search) %>">
+      <% groups.each do |group_key, group_items| %>
+        <% has_active = group_items.any? { |item| item.name == selected_item } %>
+        <% if collapsible %>
+          <details class="admin-sidebar-group" data-group="<%= group_key %>" data-has-active="<%= has_active ? '1' : '0' %>" <%= 'open' if has_active || group_key != :plugins %>>
+            <summary class="admin-sidebar-group-title"><%= config.group_label(group_key) %></summary>
+            <ul>
+              <% group_items.each do |item| %>
+                <% url = RedmineAdminCards::Menu.resolve_url(item, self) %>
+                <% next if url.blank? %>
+                <li>
+                  <%= render_single_menu_node(item, item.caption(nil), url, selected_item == item.name) %>
+                </li>
+              <% end %>
+            </ul>
+          </details>
+        <% else %>
+          <div class="admin-sidebar-group" data-group="<%= group_key %>" data-has-active="<%= has_active ? '1' : '0' %>">
+            <div class="admin-sidebar-group-title"><%= config.group_label(group_key) %></div>
+            <ul>
+              <% group_items.each do |item| %>
+                <% url = RedmineAdminCards::Menu.resolve_url(item, self) %>
+                <% next if url.blank? %>
+                <li>
+                  <%= render_single_menu_node(item, item.caption(nil), url, selected_item == item.name) %>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render_menu :admin_menu %>
+  <% end %>
+</div>

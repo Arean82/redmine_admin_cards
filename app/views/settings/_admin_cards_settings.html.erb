@@ -1,44 +1,118 @@
-<p>
-  <label for="settings_view_mode"><%= l(:label_admin_cards_view_mode) %></label>
-  <%= select_tag 'settings[view_mode]',
-        options_for_select([
-          [l(:label_admin_cards_view_grouped), 'grouped'],
-          [l(:label_admin_cards_view_cards), 'cards'],
-          [l(:label_admin_cards_view_default), 'default']
-        ], @settings['view_mode'].presence || 'grouped'),
-        id: 'settings_view_mode' %>
-</p>
-<p>
-  <label for="settings_show_counts"><%= l(:label_admin_cards_show_counts) %></label>
-  <%= hidden_field_tag 'settings[show_counts]', '0' %>
-  <%= check_box_tag 'settings[show_counts]', '1', @settings['show_counts'].to_s == '1', id: 'settings_show_counts' %>
-</p>
-<p>
-  <label for="settings_search_shortcut"><%= l(:label_admin_cards_search_shortcut) %></label>
-  <%= hidden_field_tag 'settings[search_shortcut]', '0' %>
-  <%= check_box_tag 'settings[search_shortcut]', '1', @settings['search_shortcut'].to_s == '1', id: 'settings_search_shortcut' %>
-</p>
-<p>
-  <label for="settings_theme_mode"><%= l(:label_admin_cards_theme_mode) %></label>
-  <%= select_tag 'settings[theme_mode]',
-        options_for_select([
-          [l(:label_admin_cards_theme_auto), 'auto'],
-          [l(:label_admin_cards_theme_light), 'light'],
-          [l(:label_admin_cards_theme_dark), 'dark']
-        ], @settings['theme_mode'].presence || 'auto'),
-        id: 'settings_theme_mode' %>
-</p>
-<p>
-  <label for="settings_plugins_toolbar"><%= l(:label_admin_cards_plugins_toolbar) %></label>
-  <%= hidden_field_tag 'settings[plugins_toolbar]', '0' %>
-  <%= check_box_tag 'settings[plugins_toolbar]', '1', @settings['plugins_toolbar'].to_s != '0', id: 'settings_plugins_toolbar' %>
-</p>
-<p>
-  <label for="settings_group_overrides"><%= l(:label_admin_cards_group_overrides) %></label>
-  <%= text_area_tag 'settings[group_overrides]', @settings['group_overrides'], id: 'settings_group_overrides', rows: 4, cols: 40 %>
-  <em class="info"><%= l(:text_admin_cards_group_overrides_hint) %></em>
-</p>
+<%
+  theme_mode = @settings['theme_mode'].presence || 'auto'
+  invalid_lines = RedmineAdminCards::Config.invalid_group_override_lines
+  picker_items = RedmineAdminCards::Menu.flattened_items(User.current)
+  picker_groups = RedmineAdminCards::Config.all_groups
+%>
+
+<div class="ac-settings-root" data-theme="<%= theme_mode %>" data-redmine-theme="<%= Setting.ui_theme %>">
+  <div class="ac-settings-grid">
+    <section class="ac-settings-card">
+      <h3 class="ac-settings-card-title">Main Administration Page (/admin)</h3>
+      <div class="ac-settings-row">
+        <label for="settings_view_mode"><%= l(:label_admin_cards_view_mode) %></label>
+        <%= select_tag 'settings[view_mode]',
+              options_for_select([
+                [l(:label_admin_cards_view_grouped), 'grouped'],
+                [l(:label_admin_cards_view_cards), 'cards'],
+                [l(:label_admin_cards_view_default), 'default']
+              ], @settings['view_mode'].presence || 'grouped'),
+              id: 'settings_view_mode' %>
+      </div>
+      <div class="ac-settings-row ac-settings-toggle">
+        <%= hidden_field_tag 'settings[show_counts]', '0' %>
+        <%= check_box_tag 'settings[show_counts]', '1', @settings['show_counts'].to_s == '1', id: 'settings_show_counts' %>
+        <label for="settings_show_counts"><%= l(:label_admin_cards_show_counts) %></label>
+      </div>
+      <div class="ac-settings-row ac-settings-toggle">
+        <%= hidden_field_tag 'settings[search_shortcut]', '0' %>
+        <%= check_box_tag 'settings[search_shortcut]', '1', @settings['search_shortcut'].to_s == '1', id: 'settings_search_shortcut' %>
+        <label for="settings_search_shortcut"><%= l(:label_admin_cards_search_shortcut) %></label>
+      </div>
+    </section>
+
+    <section class="ac-settings-card">
+      <h3 class="ac-settings-card-title">Right Administration Sidebar</h3>
+      <div class="ac-settings-row">
+        <label for="settings_sidebar_mode"><%= l(:label_admin_cards_sidebar_mode) %></label>
+        <%= select_tag 'settings[sidebar_mode]',
+              options_for_select([
+                [l(:label_admin_cards_sidebar_default), 'default'],
+                [l(:label_admin_cards_sidebar_grouped), 'grouped']
+              ], @settings['sidebar_mode'].presence || 'default'),
+              id: 'settings_sidebar_mode' %>
+      </div>
+      <div class="ac-settings-row ac-settings-toggle">
+        <%= hidden_field_tag 'settings[sidebar_collapsible]', '0' %>
+        <%= check_box_tag 'settings[sidebar_collapsible]', '1', @settings['sidebar_collapsible'].to_s != '0', id: 'settings_sidebar_collapsible' %>
+        <label for="settings_sidebar_collapsible"><%= l(:label_admin_cards_sidebar_collapsible) %></label>
+      </div>
+    </section>
+
+    <section class="ac-settings-card">
+      <h3 class="ac-settings-card-title">Appearance &amp; Plugins Page</h3>
+      <div class="ac-settings-row">
+        <label for="settings_theme_mode"><%= l(:label_admin_cards_theme_mode) %></label>
+        <%= select_tag 'settings[theme_mode]',
+              options_for_select([
+                [l(:label_admin_cards_theme_auto), 'auto'],
+                [l(:label_admin_cards_theme_light), 'light'],
+                [l(:label_admin_cards_theme_dark), 'dark']
+              ], theme_mode),
+              id: 'settings_theme_mode' %>
+      </div>
+      <div class="ac-settings-row ac-settings-toggle">
+        <%= hidden_field_tag 'settings[plugins_toolbar]', '0' %>
+        <%= check_box_tag 'settings[plugins_toolbar]', '1', @settings['plugins_toolbar'].to_s != '0', id: 'settings_plugins_toolbar' %>
+        <label for="settings_plugins_toolbar"><%= l(:label_admin_cards_plugins_toolbar) %></label>
+      </div>
+    </section>
+  </div>
+
+  <section class="ac-settings-card ac-settings-full">
+    <h3 class="ac-settings-card-title"><%= l(:label_admin_cards_group_overrides) %></h3>
+    <%= text_area_tag 'settings[group_overrides]', @settings['group_overrides'], id: 'settings_group_overrides', class: 'ac-settings-textarea', rows: 4 %>
+    <p class="ac-settings-hint"><%= l(:text_admin_cards_group_overrides_hint) %></p>
+    <% if invalid_lines.any? %>
+      <div class="ac-override-warning">
+        <%= l(:text_admin_cards_invalid_overrides, lines: invalid_lines.map { |entry| "#{entry[:line]}: #{entry[:text]}" }.join(', ')) %>
+      </div>
+    <% end %>
+
+    <% if picker_items.any? %>
+      <details class="admin-sidebar-group ac-picker-details">
+        <summary class="admin-sidebar-group-title"><%= l(:label_admin_cards_group_picker) %></summary>
+        <div class="ac-picker-scroll">
+          <table class="ac-group-picker">
+            <thead>
+              <tr>
+                <th><%= l(:label_admin_cards_menu_item) %></th>
+                <th><%= l(:label_admin_cards_group) %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% picker_items.each do |item| %>
+                <% current_group = RedmineAdminCards::Config.group_for(item.name) %>
+                <tr>
+                  <td><%= item.caption(nil) %> <code>(<%= item.name %>)</code></td>
+                  <td>
+                    <select class="ac-picker-select" data-item-name="<%= item.name %>">
+                      <% picker_groups.each do |g| %>
+                        <option value="<%= g %>" <%= 'selected' if g == current_group %>><%= RedmineAdminCards::Config.group_label(g) %></option>
+                      <% end %>
+                    </select>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    <% end %>
+  </section>
+</div>
 
 <% content_for :header_tags do %>
+  <%= stylesheet_link_tag 'admin_cards', plugin: 'redmine_admin_cards' %>
   <%= javascript_include_tag 'admin_settings', plugin: 'redmine_admin_cards' %>
 <% end %>

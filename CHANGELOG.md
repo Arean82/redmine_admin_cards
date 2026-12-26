@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0] - 2026-12-26
+- Added **Sidebar Mode** setting (`Default` / `Grouped`) to group the right-hand Administration panel (`#admin-menu`) into Core, Configuration, Plugins, and System.
+- Made sidebar groups collapsible (`<details>`/`<summary>`) with `localStorage` state persistence, active-group auto-expand, and a **Collapsible Sidebar Groups** toggle in settings.
+- Added a compact live search filter (`#admin-sidebar-filter`) in the grouped sidebar.
+- Added dark-theme CSS variables for `.admin-sidebar-grouped` and `.admin-sidebar-group-title`.
+- Added a **Visual Group Picker** table in plugin settings synced with the `Group overrides` textarea.
+- Added validation warnings for malformed lines in `Group overrides`.
+- Added support for custom group names beyond `core`, `configuration`, `plugins`, and `system`.
+- Extracted shared `RedmineAdminCards::Menu` helper with per-request caching, used by both `/admin` and `#admin-menu`.
+- Resolved `Proc` and `Symbol` menu URLs cleanly in `RedmineAdminCards::Menu.resolve_url`.
+- Added unit and functional tests for `sidebar_mode`, custom groups, invalid override reporting, and the grouped sidebar partial.
+- Added English, German, and French translations for all new settings and labels.
+
 ## [Unreleased]
 - Nested and virtual admin menu items are now flattened, so their children are rendered instead of being dropped.
 - Icon fallback now branches by Redmine version: Redmine 6 keeps the legacy `icon-*` CSS classes, while Redmine 7+ maps them to the SVG sprite (falling back to the plugin sprite or a generic icon) so cards are never left without an icon.

@@ -5,6 +5,7 @@ module RedmineAdminCards
   # values, so invalid stored values can never break rendering.
   module Config
     VIEW_MODES = %w[grouped cards default].freeze
+    SIDEBAR_MODES = %w[default grouped].freeze
     THEMES = %w[auto light dark].freeze
     GROUPS = %i[core configuration plugins system].freeze
 
@@ -47,6 +48,15 @@ module RedmineAdminCards
         VIEW_MODES.include?(mode) ? mode : 'grouped'
       end
 
+      def sidebar_mode
+        mode = settings['sidebar_mode'].to_s
+        SIDEBAR_MODES.include?(mode) ? mode : 'default'
+      end
+
+      def sidebar_collapsible?
+        settings['sidebar_collapsible'].to_s != '0'
+      end
+
       def theme_mode
         theme = settings['theme_mode'].to_s
         THEMES.include?(theme) ? theme : 'auto'
@@ -64,11 +74,39 @@ module RedmineAdminCards
         settings['plugins_toolbar'].to_s != '0'
       end
 
+      # Returns all known groups in order: core built-in groups followed by any
+      # custom groups declared in group_overrides.
+      def all_groups
+        custom = group_overrides.values.uniq.reject { |g| GROUPS.include?(g) }
+        GROUPS + custom
+      end
+
+      def group_label(group_key)
+        if GROUP_LABELS.key?(group_key)
+          I18n.t(GROUP_LABELS[group_key])
+        else
+          group_key.to_s.tr('_', ' ').capitalize
+        end
+      end
+
       # Returns the category symbol for a menu item name, honouring the
       # user-supplied overrides before the default map.
       def group_for(item_name)
         name = item_name.to_sym
         group_overrides[name] || DEFAULT_GROUP_MAP[name] || :plugins
+      end
+
+      def invalid_group_override_lines
+        raw = settings['group_overrides'].to_s
+        invalid = []
+        raw.split("\n").each_with_index do |line, idx|
+          stripped = line.strip
+          next if stripped.empty? || stripped.start_with?('#')
+
+          parts = stripped.split
+          invalid << { line: idx + 1, text: stripped } if parts.length < 2
+        end
+        invalid
       end
 
       # Parses the "group_overrides" setting. The parsed result is cached by the
@@ -96,8 +134,6 @@ module RedmineAdminCards
           next if parts[0].start_with?('#')
 
           group = parts[1].to_sym
-          next unless GROUPS.include?(group)
-
           overrides[parts[0].to_sym] = group
         end
         overrides

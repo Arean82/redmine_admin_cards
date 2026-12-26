@@ -35,6 +35,8 @@ Replaces Redmine's default plain Administration index list (`/admin`) with a mod
 ## Configuration
 Go to **Administration > Plugins > Redmine Admin Cards > Configure**:
 - **View Mode**: `Grouped Card Grid` (default), `Flat Card Grid`, or `Redmine Default List`
+- **Sidebar Mode**: `Default` (standard list) or `Grouped` (Core / Configuration / Plugins / System in the right-hand Administration panel)
+- **Collapsible Sidebar Groups**: Toggle collapsible `<details>`/`<summary>` groups (with `localStorage` state and active-group auto-expand) when `Sidebar Mode` is `Grouped`
 - **Show Live Counts**: Toggle count badges on key cards
 - **Enable "/" Keyboard Shortcut**: Press `/` to focus the search bar
 - **Theme Mode**: `Auto (Follow System)`, `Light`, or `Dark`

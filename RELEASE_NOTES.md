@@ -1,5 +1,17 @@
 # Release Notes
 
+## 1.2.0
+
+### Highlights
+
+- **Sidebar Mode** setting (`Default` / `Grouped`) for the right-hand Administration panel (`#admin-menu`), with a **Collapsible Sidebar Groups** toggle (`<details>`/`<summary>`, `localStorage` state, and active-group auto-expand), live filter, dark-theme variables, and custom group support.
+- Added English, German, and French translations for the Sidebar Mode setting.
+
+### Fixes and tests
+
+- Resolved `Proc` and `Symbol` menu URLs in `app/views/admin/_menu.html.erb` before passing them to `render_single_menu_node`.
+- Added unit and functional tests covering `Config.sidebar_mode` and the grouped sidebar partial (run in CI).
+
 ## 1.0.0
 
 First tagged release of Redmine Admin Cards.

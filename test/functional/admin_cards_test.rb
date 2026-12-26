@@ -129,4 +129,23 @@ class AdminCardsTest < Redmine::ControllerTest
       assert_select '.admin-cards-root[data-count-template=?]', I18n.t(:text_admin_cards_showing_items)
     end
   end
+
+  def test_grouped_sidebar_mode_renders_groups
+    with_plugin_settings('view_mode' => 'default', 'sidebar_mode' => 'grouped') do
+      get :index
+      assert_response :success
+      assert_select '#admin-menu .admin-sidebar-group[data-group="core"] .admin-sidebar-group-title', text: 'Core'
+      assert_select '#admin-menu .admin-sidebar-group[data-group="configuration"]'
+      assert_select '#admin-menu .admin-sidebar-group[data-group="system"]'
+    end
+  end
+
+  def test_default_sidebar_mode_renders_standard_menu
+    with_plugin_settings('view_mode' => 'default', 'sidebar_mode' => 'default') do
+      get :index
+      assert_response :success
+      assert_select '#admin-menu'
+      assert_select '#admin-menu .admin-sidebar-group', count: 0
+    end
+  end
 end

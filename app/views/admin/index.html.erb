@@ -31,28 +31,16 @@
       counts[:plugins]  = Redmine::Plugin.all.count
     end
 
-    # Flatten the admin menu so nested and virtual parent items contribute
-    # their children instead of being dropped.
-    items = []
-    collect_items = lambda do |node|
-      if node.allowed?(User.current, nil)
-        items << node if node.url.present?
-        node.children.each { |child| collect_items.call(child) }
-        node.child_menus&.call(nil)&.each { |child| collect_items.call(child) }
-      end
-    end
-    Redmine::MenuManager.items(:admin_menu).children.each { |node| collect_items.call(node) }
+    # Reuse the shared Menu helper so /admin and the sidebar share the same
+    # flattened, cached list and custom group order.
+    items = RedmineAdminCards::Menu.flattened_items(User.current)
 
     groups =
       if view_mode == 'grouped'
-        grouped = Hash.new { |hash, key| hash[key] = [] }
-        items.each { |item| grouped[RedmineAdminCards::Config.group_for(item.name)] << item }
-        RedmineAdminCards::Config::GROUPS.map { |group| [group, grouped[group]] }.reject { |_, group_items| group_items.empty? }
+        RedmineAdminCards::Menu.grouped_items(User.current)
       else
         [[nil, items]]
       end
-
-    group_labels = RedmineAdminCards::Config::GROUP_LABELS
 
     search_placeholder = l(:label_admin_cards_search)
     if search_shortcut
@@ -83,18 +71,11 @@
       <% groups.each do |group_key, group_items| %>
         <div class="admin-cards-section" data-group="<%= group_key %>">
           <% if group_key.present? %>
-            <h3 class="admin-cards-section-title"><%= l(group_labels[group_key]) %></h3>
+            <h3 class="admin-cards-section-title"><%= config.group_label(group_key) %></h3>
           <% end %>
           <div class="admin-cards-grid">
             <% group_items.each do |item| %>
-              <% url = item.url.is_a?(Proc) ? item.url.call(nil) : item.url %>
-              <% if url.is_a?(Symbol) %>
-                <% begin %>
-                  <% url = send(url) %>
-                <% rescue NoMethodError %>
-                  <% url = nil %>
-                <% end %>
-              <% end %>
+              <% url = RedmineAdminCards::Menu.resolve_url(item, self) %>
               <% next if url.blank? %>
               <% caption = item.caption(nil).to_s %>
               <% css_icon = item.html_options&.dig(:class).to_s.split.find { |c| c.start_with?('icon-') } %>

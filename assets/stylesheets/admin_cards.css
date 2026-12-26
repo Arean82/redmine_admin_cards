@@ -280,3 +280,233 @@
 .admin-cards-dimmed {
   opacity: 0.5;
 }
+
+/* Grouped Administration sidebar */
+.admin-sidebar-grouped {
+  --acs-title-color: #64748b;
+  --acs-input-bg: #ffffff;
+  --acs-input-border: #cbd5e1;
+  --acs-input-text: #1e293b;
+}
+
+.admin-sidebar-grouped[data-theme="dark"],
+.admin-sidebar-grouped[data-theme="auto"][data-redmine-theme*="dark"] {
+  --acs-title-color: #94a3b8;
+  --acs-input-bg: #1e293b;
+  --acs-input-border: #475569;
+  --acs-input-text: #f1f5f9;
+}
+
+@media (prefers-color-scheme: dark) {
+  .admin-sidebar-grouped[data-theme="auto"] {
+    --acs-title-color: #94a3b8;
+    --acs-input-bg: #1e293b;
+    --acs-input-border: #475569;
+    --acs-input-text: #f1f5f9;
+  }
+}
+
+.admin-sidebar-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  margin: 6px 0 10px 0;
+  font-size: 12px;
+  border: 1px solid var(--acs-input-border);
+  border-radius: 6px;
+  background: var(--acs-input-bg);
+  color: var(--acs-input-text);
+}
+
+.admin-sidebar-group {
+  margin-bottom: 10px;
+}
+
+.admin-sidebar-group:last-child {
+  margin-bottom: 0;
+}
+
+.admin-sidebar-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--acs-title-color);
+  margin: 8px 0 4px 0;
+  padding: 0 2px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.admin-sidebar-group-title::-webkit-details-marker {
+  display: none;
+}
+
+.admin-sidebar-group-title::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 4px;
+  font-size: 10px;
+  transition: transform 0.12s ease;
+}
+
+details.admin-sidebar-group[open] > .admin-sidebar-group-title::before {
+  transform: rotate(90deg);
+}
+
+.admin-sidebar-group:first-of-type .admin-sidebar-group-title {
+  margin-top: 2px;
+}
+
+.ac-override-warning {
+  color: #b45309;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.ac-group-picker {
+  width: 100%;
+  max-width: 480px;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.ac-group-picker th,
+.ac-group-picker td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+/* Modern settings layout */
+.ac-settings-root {
+  --ac-set-bg: #ffffff;
+  --ac-set-border: #e2e8f0;
+  --ac-set-title: #0f172a;
+  --ac-set-text: #334155;
+  --ac-set-muted: #64748b;
+  --ac-set-input-bg: #ffffff;
+  --ac-set-input-border: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ac-settings-root[data-theme="dark"],
+.ac-settings-root[data-theme="auto"][data-redmine-theme*="dark"] {
+  --ac-set-bg: #1e293b;
+  --ac-set-border: #334155;
+  --ac-set-title: #f8fafc;
+  --ac-set-text: #cbd5e1;
+  --ac-set-muted: #94a3b8;
+  --ac-set-input-bg: #0f172a;
+  --ac-set-input-border: #475569;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ac-settings-root[data-theme="auto"] {
+    --ac-set-bg: #1e293b;
+    --ac-set-border: #334155;
+    --ac-set-title: #f8fafc;
+    --ac-set-text: #cbd5e1;
+    --ac-set-muted: #94a3b8;
+    --ac-set-input-bg: #0f172a;
+    --ac-set-input-border: #475569;
+  }
+}
+
+.ac-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.ac-settings-card {
+  background: var(--ac-set-bg);
+  border: 1px solid var(--ac-set-border);
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ac-settings-card-title {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ac-set-title);
+}
+
+.ac-settings-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--ac-set-text);
+}
+
+.ac-settings-row:last-child {
+  margin-bottom: 0;
+}
+
+.tabular.settings .ac-settings-root label,
+.ac-settings-root .ac-settings-row label {
+  font-weight: 600;
+  font-size: 12.5px;
+  float: none !important;
+  margin: 0 !important;
+  width: auto !important;
+  text-align: left !important;
+  display: block;
+  padding: 0 !important;
+}
+
+.tabular.settings .ac-settings-root p,
+.ac-settings-root .ac-settings-hint {
+  margin: 6px 0 0 0 !important;
+  padding: 0 !important;
+  font-size: 12px;
+  color: var(--ac-set-muted);
+}
+
+.ac-settings-row select,
+.ac-settings-textarea,
+.ac-picker-select {
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid var(--ac-set-input-border);
+  border-radius: 6px;
+  background: var(--ac-set-input-bg);
+  color: var(--ac-set-text);
+  max-width: 100%;
+}
+
+.ac-settings-toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.tabular.settings .ac-settings-root .ac-settings-toggle label,
+.ac-settings-root .ac-settings-toggle label {
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.ac-settings-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: monospace;
+}
+
+.ac-picker-details {
+  margin-top: 12px;
+}
+
+.ac-picker-scroll {
+  max-height: 280px;
+  overflow-y: auto;
+  margin-top: 6px;
+}

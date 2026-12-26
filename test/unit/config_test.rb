@@ -13,6 +13,18 @@ class AdminCardsConfigTest < ActiveSupport::TestCase
     end
   end
 
+  def test_sidebar_mode_falls_back_to_default_for_invalid_value
+    with_plugin_settings('sidebar_mode' => 'bogus') do
+      assert_equal 'default', RedmineAdminCards::Config.sidebar_mode
+    end
+  end
+
+  def test_sidebar_mode_returns_grouped_when_configured
+    with_plugin_settings('sidebar_mode' => 'grouped') do
+      assert_equal 'grouped', RedmineAdminCards::Config.sidebar_mode
+    end
+  end
+
   def test_theme_mode_falls_back_to_auto_for_invalid_value
     with_plugin_settings('theme_mode' => 'neon') do
       assert_equal 'auto', RedmineAdminCards::Config.theme_mode
@@ -31,9 +43,18 @@ class AdminCardsConfigTest < ActiveSupport::TestCase
     end
   end
 
-  def test_group_overrides_ignore_invalid_groups
-    with_plugin_settings('group_overrides' => "webhooks nowhere\n") do
-      assert_equal :configuration, RedmineAdminCards::Config.group_for(:webhooks)
+  def test_group_overrides_allow_custom_groups
+    with_plugin_settings('group_overrides' => "webhooks custom_ops\n") do
+      assert_equal :custom_ops, RedmineAdminCards::Config.group_for(:webhooks)
+      assert_includes RedmineAdminCards::Config.all_groups, :custom_ops
+    end
+  end
+
+  def test_invalid_group_override_lines_are_reported
+    with_plugin_settings('group_overrides' => "webhooks_only\n# comment\nusers core\n") do
+      invalid = RedmineAdminCards::Config.invalid_group_override_lines
+      assert_equal 1, invalid.length
+      assert_equal 'webhooks_only', invalid.first[:text]
     end
   end
 
